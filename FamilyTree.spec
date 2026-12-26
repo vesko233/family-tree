@@ -5,7 +5,8 @@ source = Path(SPECPATH)
 icon = str(source / 'FamilyTree.icns')
 analysis = Analysis(
     [str(source / 'main.py')],
-    datas=[(str(source / 'templates'), 'templates'), (str(source / 'sample.json'), '.')],
+    datas=[(str(source / 'templates' / asset), 'templates')
+           for asset in ('tree.html', 'tree.css', 'tree.js')],
 )
 pyz = PYZ(analysis.pure)
 exe = EXE(
@@ -22,10 +23,10 @@ app = BUNDLE(
     directory,
     name='Family Tree.app',
     icon=icon,
-    version='1.0.1',
+    version='1.1.0',
     bundle_identifier='local.familytree.editor',
     info_plist={
-        'CFBundleVersion': '2',
+        'CFBundleVersion': '3',
         'LSApplicationCategoryType': 'public.app-category.lifestyle',
     },
 )

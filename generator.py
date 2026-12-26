@@ -6,8 +6,7 @@ from pathlib import Path
 
 from family import photo_paths, validate
 
-RESOURCES = Path(__file__).resolve().parent
-TEMPLATES = RESOURCES / "templates"
+TEMPLATES = Path(__file__).resolve().parent / "templates"
 
 
 def render(family, read_photo):

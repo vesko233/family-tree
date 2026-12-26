@@ -10,3 +10,11 @@
 # Local editor and Finder metadata
 /.family.lock
 .DS_Store
+
+# Local toolchain, build products and Python caches
+/.build-env/
+/.venv/
+/build/
+/dist/
+__pycache__/
+*.py[cod]

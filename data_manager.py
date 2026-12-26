@@ -244,7 +244,8 @@ class FamilyStore:
     def _commit(self, family, imports, reason):
         raw = encode(family)
         paths = photo_paths(family)
-        previous = photo_paths(decode(self._snapshot)) if self._snapshot else set()
+        original = decode(self._snapshot) if self._snapshot is not None else None
+        previous = photo_paths(original) if original is not None else set()
         additions = {}
         for name in paths:
             if name not in imports:
@@ -257,8 +258,16 @@ class FamilyStore:
                 additions[name] = imports[name]
             elif self._read_photo(name) != imports[name]:
                 raise InvalidFamily("A photograph conflicts with an existing file.")
-        if self._snapshot is not None:
-            self._backup(reason)
+        if original is not None:
+            if reason != "automatic":
+                self._backup(reason)
+            elif original["people"] and original != family:
+                # The folder is shared by all editors. Check it under the write lock
+                # so the daily limit also survives restarts and multiple windows.
+                deleted = original["people"].keys() - family["people"].keys()
+                today = datetime.now().date().isoformat()
+                if deleted or previous - paths or not any(self.backups.glob(f"{today}_*_automatic.zip")):
+                    self._backup(reason)
 
         # Immutable photos go first. Both versions have all their files at the
         # instant the JSON changes. Only prune retired references after the rename.
@@ -300,9 +309,3 @@ class FamilyStore:
             raise InvalidFamily("Choose an HTML file outside the data, backups and templates folders.")
         write_bytes(destination, generator.render(self.family, self._read_photo))
         return destination
-
-    def example(self):
-        example = decode((generator.RESOURCES / "sample.json").read_bytes())
-        path = self.output.with_name("example.html")
-        write_bytes(path, generator.render(example, self._read_photo))
-        return path

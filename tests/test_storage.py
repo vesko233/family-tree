@@ -67,6 +67,59 @@ class StorageTests(unittest.TestCase):
         self.store.restore(current)
         self.assertEqual(self.store.family, self.fam)
 
+    def test_daily_snapshots_survive_reopening_and_respect_the_calendar(self):
+        from datetime import datetime
+        with patch("data_manager.datetime") as clock:
+            clock.now.return_value = datetime(2026, 8, 24, 10)
+            self.store.save(self.fam)
+            self.store.save(self.fam)
+            self.assertEqual(list(self.store.backups.glob("*.zip")), [])
+            start = copy.deepcopy(self.fam)
+            self.fam["people"][self.a]["notes"] = "One"
+            self.store.save(self.fam)
+            reopened = FamilyStore(self.root)
+            reopened.load()
+            for value in ("Two", "Three", "Four"):
+                self.fam["people"][self.a]["notes"] = value
+                reopened.save(self.fam)
+            daily = list(self.store.backups.glob("*_automatic.zip"))
+            self.assertEqual(len(daily), 1)
+            self.assertEqual(read_backup(daily[0])[0], start)
+            self.assertEqual(FamilyStore(self.root).load(), self.fam)
+            self.assertIn("Four", reopened.output.read_text(encoding="utf-8"))
+
+            clock.now.return_value = datetime(2026, 8, 25, 2)
+            reopened.save(self.fam)
+            self.assertEqual(len(list(self.store.backups.glob("*.zip"))), 1)
+            self.fam["people"][self.a]["notes"] = "Day two"
+            reopened.save(self.fam)
+            daily = sorted(self.store.backups.glob("*_automatic.zip"))
+            self.assertEqual(len(daily), 2)
+            self.assertEqual(read_backup(daily[-1])[0]["people"][self.a]["notes"], "Four")
+
+    def test_photo_removal_gets_an_extra_snapshot_even_after_a_daily_save(self):
+        self.add_photos()
+        self.fam["people"][self.a]["notes"] = "After the daily snapshot"
+        self.store.save(self.fam)
+        previous = copy.deepcopy(self.fam)
+        self.fam["people"][self.a]["photos"].remove(ALBUM)
+        self.store.save(self.fam)
+        archives = sorted(self.store.backups.glob("*_automatic.zip"))
+        self.assertEqual(len(archives), 2)
+        self.assertEqual(read_backup(archives[-1]), (previous, self.images))
+        self.assertFalse((self.store.data / ALBUM).exists())
+
+    def test_manual_snapshots_are_independent_of_the_daily_schedule(self):
+        self.store.save(self.fam)
+        one = self.store.backup()
+        self.fam["people"][self.a]["notes"] = "Latest edit"
+        self.store.save(self.fam)
+        two = self.store.backup()
+        self.assertNotEqual(one, two)
+        self.assertNotEqual(read_backup(one)[0], self.fam)
+        self.assertEqual(read_backup(two)[0], self.fam)
+        self.assertEqual(len(list(self.store.backups.glob("*_automatic.zip"))), 1)
+
     def test_roundtrip_edit_and_delete(self):
         self.store.save(self.fam)
         self.assertIn("Мария", self.store.path.read_text(encoding="utf-8"))
@@ -79,7 +132,7 @@ class StorageTests(unittest.TestCase):
         saved = FamilyStore(self.root).load()
         self.assertEqual(saved, self.fam)
         self.assertFalse(saved["relationships"])
-        self.assertEqual(len(list(self.store.backups.glob("*.zip"))), 3)
+        self.assertEqual(len(list(self.store.backups.glob("*.zip"))), 2)
 
     def test_old_window_cannot_overwrite_saved_work(self):
         other = FamilyStore(self.root)
@@ -203,13 +256,6 @@ class StorageTests(unittest.TestCase):
         self.assertEqual(self.store.family, self.fam)
         self.assertEqual(FamilyStore(self.root).load(), self.fam)
         self.assertIn("Мария", self.store.output.read_text(encoding="utf-8"))
-
-    def test_example_stays_separate(self):
-        self.store.save(self.fam)
-        html = self.store.output.read_bytes()
-        self.assertIn("Elena", self.store.example().read_text(encoding="utf-8"))
-        self.assertEqual(self.store.output.read_bytes(), html)
-        self.assertEqual(decode(self.store.path.read_bytes()), self.fam)
 
     def test_export_protects_program_and_editable_records(self):
         self.store.save(self.fam)

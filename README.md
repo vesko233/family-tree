@@ -4,21 +4,21 @@ In Finder, press **Shift–Command–H**, open **Applications** and double-click
 
 The app and the source launcher share your family in **Home → FamilyTree** (`~/FamilyTree`). The **data** folder holds editable records and imported photographs, **backups** holds recovery copies, and **output** holds the generated tree pages. When you update the app, keep the FamilyTree folder in place.
 
-**First visit** — Choose **Add first person**, type a name and click **Save changes**. **Example tree** opens a fictional family of 12 people in four generations. It uses its own page, so you can explore it at any time.
+**First visit** — Choose **Add first person**, type a name and click **Save changes**.
 
 ## Installation on another Mac
 
-1. This build of **Family Tree 1.0** targets Apple silicon (M-series Macs). The packaged app is signed locally for this Mac. macOS may ask for approval if a copy is transferred or downloaded.
+1. This build of **Family Tree 1.1** targets Apple silicon (M-series Macs). The packaged app is signed locally for this Mac. macOS may ask for approval if a copy is transferred or downloaded.
 2. Double-click the application ZIP to expand it, then drag **Family Tree.app** to Applications. Open **Family Tree**. The app creates its working folders automatically.
-3. To transfer an existing family, use **Backups → Create backup** on the old Mac. On the new Mac, choose **Backups → Restore backup…** and select that ZIP. The application ZIP contains the program and the fictional example. Your editable family travels in the separate backup.
+3. To transfer an existing family, use **Backups → Create backup** on the old Mac. On the new Mac, choose **Backups → Restore backup…** and select that ZIP. Your editable family travels in the separate backup.
 
 The editor and the pages it creates use local files. The app makes no network requests and starts no server. For offline use, choose photos stored on the Mac and keep exports and backup copies on local drives.
 
 ## Working with people
 
-**Middle names in the source version.** Open **Launch.command** in your FamilyTree folder. Under **Details**, enter an optional **Middle name** between the first and last names. Click **Save changes**. In the tree, click a card to see the middle name in the details panel. Leaving it blank hides that row. You can search by middle name in the editor and tree.
+**Middle names (1.1 and later).** Under **Details**, enter an optional **Middle name** between the first and last names. Click **Save changes**. In the tree, click a card to see the middle name in the details panel. Leaving it blank hides that row. You can search by middle name in the editor and tree.
 
-The current standalone build (1.0.1) cannot read a saved middle name. Once you enter one, keep using **Launch.command** until the standalone app is updated. Existing families and earlier backups open with the new field blank.
+If you still have version 1.0.1, use **Launch.command** or install the new build before saving a middle name. The older editor cannot open a family containing saved middle names. Existing families and earlier backups open with the new field blank.
 
 - **Add person** opens a draft. All fields are optional. A person with no name appears as “Unnamed person.” The short ID below each name helps distinguish relatives with the same name.
 - **Details** accepts names, a maiden name, dates and places, a biography and personal notes. Enter birth and death dates in **DD-MM-YYYY** format. For example, 03-08-1946 means 3 August 1946. Use **08-1946** if you know just the month and year, or **1946** if you know only the year. Leave unknown dates blank. Put approximate dates such as “around 1900” in the biography or notes.
@@ -56,7 +56,8 @@ Green lines connect parents and children. Solid brown lines connect current part
 
 ## Backup and recovery
 
-- Every successful change to an existing database starts with a dated ZIP containing the previous records and all referenced photographs. An automatic backup failure stops the save. Older ZIP files stay available until you remove them.
+- **Save changes** always writes your latest records and updates the tree. Before the first change to a nonempty family each local calendar day, Family Tree creates one automatic ZIP of the previous saved records and photographs. Reopening the editor and making more routine edits that day use the same recovery point. Starting an empty family skips the empty ZIP.
+- Deleting a saved person or removing the last reference to a photograph always creates a safety ZIP first. A required backup failure stops the save. Existing ZIPs are kept until you remove them. For a checkpoint before substantial edits, choose **Create backup**.
 - Use **Backups → Create backup** to capture your latest saved work. Choose **Show backups in Finder** to see it. The filenames sort by date and time, with a suffix indicating a manual backup, automatic backup or before-restore copy. You can copy a ZIP to a separate local drive for recovery after a disk failure.
 - Use **Backups → Restore backup…** and choose the ZIP. Review the counts and confirm. The editor checks the version, records, links and photographs first, then backs up your current family and restores the entire chosen snapshot. To undo the restore, choose the ZIP ending in _before_restore.zip. To undo a mistaken deletion, choose the automatic ZIP made immediately before it.
 - If the family file or a referenced photo is damaged, startup offers to open a backup. Choose a complete ZIP. The app keeps the old data folder under **backups** with a recovery timestamp before making a repair. Keep that folder if you need help recovering more recent information.
@@ -64,7 +65,7 @@ Green lines connect parents and children. Solid brown lines connect current part
 
 ### Updating safely
 
-Quit Family Tree after creating a manual backup. Keep the **FamilyTree** folder in your home folder. For source updates, replace only the Python files, Launch.command, templates, sample.json, tests and README.md. Preserve the existing data, backups and output folders. For a packaged update, replace the application in Applications. Both launch methods read the same editable family from your home folder.
+Quit Family Tree after creating a manual backup. Keep the **FamilyTree** folder in your home folder. For source updates, replace only the Python files, Launch.command, Build.command, python.zsh, FamilyTree.spec, FamilyTree.icns, templates, tests and README.md. Preserve the existing data, backups and output folders. For a packaged update, replace the application in Applications. Both launch methods read the same editable family from your home folder.
 
 ## Project guide for maintainers
 
@@ -75,9 +76,9 @@ The application uses Python 3.11+ and its standard library, including Tkinter, t
 - **family.py** defines the graph, inverse descriptions, inferred relatives, partial dates and validation. JSON and backups use year-first dates (YYYY-MM-DD, YYYY-MM or YYYY) for compatibility. The editor and tree pages display them day first.
 - **data_manager.py** manages the filesystem, backups, restore, locking, staged photos, atomic writes and HTML refresh.
 - **generator.py** combines templates/tree.html, tree.css and tree.js with escaped JSON and Base64 image data. The browser builds elements from text and uses native SVG lines. The layout ranks people by generation within connected components and places partner groups together where possible.
-- **sample.json** holds a separate fictional family. **tests/** contains standard-library tests with temporary data.
+- **tests/** contains standard-library tests with temporary records.
 - **data/family.json** stores UTF-8 JSON with schema_version 1, a people object keyed by permanent UUIDs and a separate relationships list. The optional middle_name field is omitted on disk when blank. Parents point to children. Couples have one unordered record. A link contains a kind, two endpoint IDs and a detail. New versions must explicitly migrate older formats before accepting them. Unknown versions fail validation.
-- **data/photos/** stores normalized PNG copies. JSON paths are relative to data. **backups/** holds complete ZIP snapshots. Each includes family.json and referenced photos/ entries. **output/family_tree.html** is the regenerated view. **output/example.html** is created on demand.
+- **data/photos/** stores normalized PNG copies. JSON paths are relative to data. **backups/** holds complete ZIP snapshots. Each includes family.json and referenced photos/ entries. **output/family_tree.html** is the regenerated view.
 
 The editor validates a draft and checks the on-disk snapshot under a local lock. It writes the previous snapshot to a ZIP, installs any new immutable photo files and atomically renames a flushed temporary JSON file in the same directory. It only removes retired photos after the commit. The HTML page is a derived copy that can be regenerated independently.
 
@@ -87,22 +88,21 @@ From the project directory, with a Tk-enabled Python and an active Mac desktop, 
 
     python3 -B -m unittest discover -s tests -v
 
-The editor tests use temporary stores and simulated dialog answers. Tests requiring a window skip when Tk cannot connect to a desktop. The sips test runs on macOS. To check a browser after a template change, open **Example tree**, expand and collapse a branch, search for Lucía, open her family and reset the view. Repeat with a photo and an exported copy in a different folder.
+The editor tests use temporary stores and simulated dialog answers. Tests requiring a window skip when Tk cannot connect to a desktop. The sips test runs on macOS. For a browser check, open **View tree**, search for a person and choose **Reset view**. Try expanding and collapsing a branch, then open a separately exported page.
 
-### Source launcher and PyInstaller build on macOS
+### Launch or rebuild on macOS
 
-The alternate **Launch.command** runs the Python source and can open a Terminal window. It needs Python 3.11 or newer with Tkinter from a [macOS Python installation](https://www.python.org/downloads/macos/). For everyday use, double-click **Family Tree.app**.
+Double-click **Launch.command** to run the source. It looks for a local environment or a standard installation of Python 3.11+ with Tk. For a new Mac, use the [macOS Python installer](https://www.python.org/downloads/macos/) and install the Xcode Command Line Tools.
 
-This step is for a maintainer. On a Mac with a compatible Python and Tk, run the following from the source directory. Use a new build environment. PyInstaller is only needed for building.
+Double-click **Build.command** in Finder, or run this command from the project directory.
 
-    python3 -m venv .build-env
-    .build-env/bin/python -m pip install "pyinstaller>=6,<7"
-    .build-env/bin/python -m PyInstaller --clean --noconfirm FamilyTree.spec
-    codesign --verify --deep --strict "dist/Family Tree.app"
+    ./Build.command
 
-The spec uses a native windowed bootloader and the FamilyTree.icns icon. It explicitly collects the templates and fictional sample. The editor always creates records in the current account’s home folder. For repeat builds, use a Mac with the Command Line Tools for Xcode.
+The build script sets up a private **.build-env** on the first run, installs PyInstaller there if needed, builds the windowed app and checks its code signature. Only initial build-tool installation requires internet access. With a local wheel folder, set PIP_NO_INDEX=1 and PIP_FIND_LINKS to its location for offline setup. Run **./Build.command --check** to prepare or verify the tools without building the app.
 
-For an offline build, supply a local wheel folder with PyInstaller and its dependencies to pip using the options --no-index and --find-links. The resulting **dist/Family Tree.app** includes Python, Tk, templates and the fictional example. Only distribute that application. Open it from Finder and verify the editor, photo picker and example on the intended Mac. Data stays in ~/FamilyTree outside the bundle. Build for the target Mac architecture. A distributed app may require signing and notarization under the recipient’s macOS settings.
+Finder reveals **dist/Family Tree.app** after a successful build. **dist/Family Tree.zip** is the portable copy. The spec bundles only the three required tree templates and the icon with the program and its runtime. The editable family stays in **~/FamilyTree**. Build with the target Mac architecture. Sharing an app on another Mac may require signing and notarization.
+
+Quit the running editor after saving your work. In Finder, use **Go → Home → Applications** and replace **Family Tree.app** with the new copy from **dist**. The build leaves the installed app in place so you can choose when to switch.
 
 Build references are [PyInstaller options](https://pyinstaller.org/en/stable/usage.html) and [Python’s Tkinter guide](https://docs.python.org/3/library/tkinter.html).
 
@@ -110,6 +110,6 @@ Build references are [PyInstaller options](https://pyinstaller.org/en/stable/usa
 
 - One local family per Mac account. One couple record per pair represents their current or latest status. A person can have many different partners. Use notes for repeat marriages to the same person, relationship dates or uncertain histories.
 - Photo imports use macOS to create portable PNG copies up to 1,800 pixels on the longest side and 24 MB per file. JPEG, PNG, HEIC/HEIF, TIFF and GIF support depends on the Mac’s image codecs. The tree uses still images. Keep original high-resolution files separately.
-- JSON is limited to 64 MB. Each ZIP is self-contained and each page includes the complete photo album in memory. Large collections can take time and disk space. Automatic backups accumulate. Use **Show backups in Finder** to review them.
+- JSON is limited to 64 MB. Each ZIP is self-contained and each page includes the complete photo album in memory. Large collections can take time and disk space. Each automatic ZIP is retained until you remove it. Use **Show backups in Finder** to review them.
 - Very large families may start zoomed far out. Some connectors may cross in complex families with shared ancestors and multiple partnerships. Open a card to check exact relationships and use family focus to reduce crowding.
 - Family files, ZIPs and HTML exports are readable by anyone who can open them. The application stores them locally and relies on your Mac’s file access controls. Photos and text use local resources throughout.

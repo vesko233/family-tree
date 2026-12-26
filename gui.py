@@ -185,9 +185,6 @@ class Editor:
         ttk.Label(panel, text="Start with yourself or any relative. A name is enough.",
                   wraplength=420, justify="center").pack(pady=(8, 20))
         ttk.Button(panel, text="Add first person", command=self.add).pack(ipadx=15)
-        ttk.Button(panel, text="Explore the example tree", command=self.example).pack(pady=6)
-        ttk.Label(panel, text="The example is a separate, read-only family.",
-                  style="Sub.TLabel").pack(pady=4)
         self.query.trace_add("write", self.refresh_list)
         root.protocol("WM_DELETE_WINDOW", self.quit)
         if root.tk.call("tk", "windowingsystem") == "aqua":
@@ -223,8 +220,7 @@ class Editor:
         menu.add_command(label="Show backups in Finder", command=lambda: self.open(self.store.backups))
         menu_button["menu"] = menu
         menu_button.pack(side="right")
-        for text, command in (("Export HTML…", self.export), ("View tree", self.view),
-                              ("Example tree", self.example)):
+        for text, command in (("Export HTML…", self.export), ("View tree", self.view)):
             ttk.Button(bar, text=text, command=command).pack(side="right", padx=(0, 7))
 
     def sidebar(self, pane):
@@ -706,12 +702,6 @@ class Editor:
         try:
             open_in_finder(path, reveal)
         except OSError as exc:
-            self.error(exc)
-
-    def example(self):
-        try:
-            self.open(self.store.example())
-        except ERRORS as exc:
             self.error(exc)
 
     def view(self):
