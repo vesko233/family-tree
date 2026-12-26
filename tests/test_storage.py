@@ -11,9 +11,9 @@ import zlib
 from pathlib import Path
 from unittest.mock import patch
 
-import generator
-from data_manager import FamilyStore, decode, encode, import_photo, read_backup
-from family import InvalidFamily, add_person, delete_person, empty_family, relationship
+from src import generator
+from src.data_manager import FamilyStore, decode, encode, import_photo, read_backup
+from src.family import InvalidFamily, add_person, delete_person, empty_family, relationship
 
 PORTRAIT = "photos/" + "a"*32 + ".png"
 ALBUM = "photos/" + "b"*32 + ".png"
@@ -69,7 +69,7 @@ class StorageTests(unittest.TestCase):
 
     def test_automatic_snapshots_wait_seven_days_across_restarts(self):
         from datetime import datetime
-        with patch("data_manager.datetime", wraps=datetime) as clock:
+        with patch("src.data_manager.datetime", wraps=datetime) as clock:
             clock.now.return_value = datetime(2026, 12, 28, 10)
             self.store.save(self.fam)
             self.store.save(self.fam)
@@ -167,7 +167,7 @@ class StorageTests(unittest.TestCase):
             if dest == self.store.path:
                 raise OSError("disk full")
             return original(source, dest)
-        with patch("data_manager.os.replace", side_effect=fail_json):
+        with patch("src.data_manager.os.replace", side_effect=fail_json):
             with self.assertRaises(OSError):
                 self.add_photos()
         self.assertEqual(decode(self.store.path.read_bytes()), empty_family())
@@ -256,7 +256,7 @@ class StorageTests(unittest.TestCase):
         self.assertEqual(data, self.fam)
 
     def test_export_failure_after_save_can_be_retried(self):
-        with patch("generator.render", side_effect=OSError("Cannot write page")):
+        with patch.object(generator, "render", side_effect=OSError("Cannot write page")):
             self.store.save(self.fam)
         self.assertIn("Cannot write page", self.store.warning)
         self.assertEqual(self.store.family, self.fam)
@@ -266,7 +266,8 @@ class StorageTests(unittest.TestCase):
     def test_export_protects_program_and_editable_records(self):
         self.store.save(self.fam)
         destinations = [self.store.path, self.store.backups / "test.html", self.store.data / "tree.html",
-                        self.store.home / "templates" / "tree.html"]
+                        self.store.home / "templates" / "tree.html",
+                        self.store.home / "src" / "templates" / "tree.html"]
         for path in destinations:
             with self.subTest(path=path), self.assertRaises(InvalidFamily):
                 self.store.export(path)

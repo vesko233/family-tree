@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import gui
-from data_manager import FamilyStore
+from src import gui
+from src.data_manager import FamilyStore
 from test_storage import make_png
 
 
@@ -26,7 +26,7 @@ class EditorTests(unittest.TestCase):
         self.root.report_callback_exception = lambda cls, err, tb: self.errors.append(err)
         self.editor = gui.Editor(self.root, self.store)
         self.root.update()
-        for target in ("gui.messagebox.showerror", "gui.messagebox.showwarning"):
+        for target in ("src.gui.messagebox.showerror", "src.gui.messagebox.showwarning"):
             mock = patch(target, side_effect=lambda *a, **k: self.errors.append(a))
             mock.start()
             self.addCleanup(mock.stop)
@@ -135,14 +135,14 @@ class EditorTests(unittest.TestCase):
         self.assertEqual(app.links.item("0", "values")[0], "Child")
         app.entries["birth_date"].set("1958")
         app.query.set("")
-        with patch("gui.messagebox.askyesnocancel", return_value=None):
+        with patch("src.gui.messagebox.askyesnocancel", return_value=None):
             gui.choose(app.list,second)
             self.root.update()
         self.assertEqual(app.key, first)
         self.assertTrue(app.dirty)
         self.assertTrue(app.save())
         gui.choose(app.links, "0")
-        with patch("gui.messagebox.askyesno", return_value=True):
+        with patch("src.gui.messagebox.askyesno", return_value=True):
             app.remove_link()
             self.assertTrue(app.save())
             self.assertFalse(self.store.family["relationships"])
@@ -159,9 +159,9 @@ class EditorTests(unittest.TestCase):
         files = [self.store.home / f"picture {i}.png" for i in range(2)]
         for index,path in enumerate(files):
             path.write_bytes(make_png(index*100))
-        with patch("gui.filedialog.askopenfilename",return_value=files[0]):
+        with patch("src.gui.filedialog.askopenfilename",return_value=files[0]):
             app.add_photos(profile=True)
-        with patch("gui.filedialog.askopenfilenames",return_value=files[1:]):
+        with patch("src.gui.filedialog.askopenfilenames",return_value=files[1:]):
             app.add_photos()
         app.make_profile()
         self.root.update()
@@ -169,20 +169,20 @@ class EditorTests(unittest.TestCase):
         self.assertIsNotNone(app.avatar.image)
         self.assertTrue(app.save())
         original = app.person["profile_photo"]
-        with patch("gui.messagebox.askyesno",return_value=False):
+        with patch("src.gui.messagebox.askyesno",return_value=False):
             app.backup()
         backup = next(self.store.backups.glob("*manual.zip"))
-        with patch("gui.messagebox.askyesno",return_value=True):
+        with patch("src.gui.messagebox.askyesno",return_value=True):
             app.remove_photo()
             self.assertTrue(app.save())
             self.assertIsNone(app.person["profile_photo"])
-            with patch("gui.choose_archive",return_value=backup):
+            with patch("src.gui.choose_archive",return_value=backup):
                 app.restore()
         self.assertEqual(self.store.family["people"][key]["profile_photo"], original)
         target = self.store.home / "Saved page.html"
-        with (patch("gui.messagebox.askokcancel",return_value=True),
-              patch("gui.filedialog.asksaveasfilename", return_value=str(target)),
-              patch("gui.open_in_finder") as opened):
+        with (patch("src.gui.messagebox.askokcancel",return_value=True),
+              patch("src.gui.filedialog.asksaveasfilename", return_value=str(target)),
+              patch("src.gui.open_in_finder") as opened):
             app.export()
             app.view()
             self.assertEqual(opened.call_count, 2)

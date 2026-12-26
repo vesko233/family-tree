@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import install_app
+from src import install_app
 
 
 @unittest.skipUnless(sys.platform == "darwin", "Uses macOS app bundles and atomic swaps")
@@ -33,7 +33,7 @@ class InstallTests(unittest.TestCase):
     def install(self):
         install_app.install(self.source, self.target.parent)
 
-    @patch("install_app.wait_for_quit")
+    @patch("src.install_app.wait_for_quit")
     def test_install_then_replace_entire_bundle(self, wait):
         self.install()
         wait.assert_not_called()
@@ -67,11 +67,11 @@ class InstallTests(unittest.TestCase):
             self.install()
         self.assertTrue(self.target.is_symlink())
 
-    @patch("install_app.wait_for_quit")
+    @patch("src.install_app.wait_for_quit")
     def test_failed_swap_preserves_previous_app(self, wait):
         self.install()
         self.old.touch()
-        with patch("install_app.swap_apps", side_effect=OSError("Busy")):
+        with patch("src.install_app.swap_apps", side_effect=OSError("Busy")):
             with self.assertRaises(OSError):
                 self.install()
         self.assertTrue(self.old.exists())

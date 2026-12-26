@@ -13,8 +13,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
-import generator
-from family import InvalidFamily, empty_family, photo_paths, validate
+from . import generator
+from .family import InvalidFamily, empty_family, photo_paths, validate
 
 MAX_IMAGE = 24 * 1024 * 1024
 MAX_JSON = 64 * 1024 * 1024
@@ -314,9 +314,10 @@ class FamilyStore:
 
     def _write_tree(self, destination):
         destination = Path(destination).absolute()
+        protected = (self.data, self.backups, self.home / "templates",
+                     self.home / "src" / "templates", generator.TEMPLATES)
         if (destination.suffix.lower() != ".html" or destination.is_symlink()
-                or any(folder.resolve() in destination.resolve().parents
-                       for folder in (self.data, self.backups, self.home / "templates", generator.TEMPLATES))):
+                or any(folder.resolve() in destination.resolve().parents for folder in protected)):
             raise InvalidFamily("Choose an HTML file outside the data, backups and templates folders.")
         write_bytes(destination, generator.render(self.family, self._read_photo))
         return destination

@@ -4,7 +4,7 @@ import base64
 import json
 from pathlib import Path
 
-from family import photo_paths, validate
+from .family import photo_paths, validate
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 

@@ -5,7 +5,7 @@
 
 # Exports saved elsewhere in the project also include personal information.
 *.html
-!/templates/*.html
+!/src/templates/*.html
 
 # Local editor and Finder metadata
 /.family.lock

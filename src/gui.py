@@ -6,10 +6,10 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from data_manager import import_photo
-from family import (FIELDS, PARENT_TYPES, STATUSES, InvalidFamily, add_person,
-                    delete_person, describe, display_date, full_name, inferred, parse_date,
-                    relationship, validate)
+from .data_manager import import_photo
+from .family import (FIELDS, PARENT_TYPES, STATUSES, InvalidFamily, add_person,
+                     delete_person, describe, display_date, full_name, inferred, parse_date,
+                     relationship, validate)
 
 ERRORS = (OSError, ValueError, tk.TclError)
 FOREST = "#214f43"

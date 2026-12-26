@@ -6,8 +6,8 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox
 
-from data_manager import FamilyStore
-from gui import start
+from src.data_manager import FamilyStore
+from src.gui import start
 
 
 def main():

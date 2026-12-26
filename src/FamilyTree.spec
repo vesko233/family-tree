@@ -5,7 +5,8 @@ source = Path(SPECPATH)
 icon = str(source / 'FamilyTree.icns')
 analysis = Analysis(
     [str(source / 'main.py')],
-    datas=[(str(source / 'templates' / asset), 'templates')
+    pathex=[str(source.parent)],
+    datas=[(str(source / 'templates' / asset), 'src/templates')
            for asset in ('tree.html', 'tree.css', 'tree.js')],
 )
 pyz = PYZ(analysis.pure)

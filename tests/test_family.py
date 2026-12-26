@@ -1,8 +1,8 @@
 import copy
 import unittest
 
-from family import (InvalidFamily, add_person, delete_person, describe, empty_family,
-                    display_date, inferred, parse_date, relationship, validate)
+from src.family import (InvalidFamily, add_person, delete_person, describe, empty_family,
+                        display_date, inferred, parse_date, relationship, validate)
 
 
 class FamilyTests(unittest.TestCase):

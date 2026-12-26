@@ -67,6 +67,6 @@ def install(source, applications):
 
 if __name__ == "__main__":
     try:
-        install(Path(__file__).parent / "dist" / APP_NAME, Path.home() / "Applications")
+        install(Path(__file__).resolve().parents[1] / "dist" / APP_NAME, Path.home() / "Applications")
     except (OSError, ValueError, plistlib.InvalidFileException, subprocess.CalledProcessError) as exc:
         raise SystemExit(f"Couldn’t install Family Tree. {exc}") from exc
