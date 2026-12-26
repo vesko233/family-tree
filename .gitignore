@@ -1,0 +1,12 @@
+# Local family records, photos, backup archives and generated pages
+/data/
+/backups/
+/output/
+
+# Exports saved elsewhere in the project also include personal information.
+*.html
+!/templates/*.html
+
+# Local editor and Finder metadata
+/.family.lock
+.DS_Store

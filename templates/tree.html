@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Family Tree</title>
+  <style>/* TREE_CSS */</style>
+</head>
+<body>
+  <svg width="0" height="0" class="icons" aria-hidden="true">
+    <defs>
+      <symbol id="tree" viewBox="0 0 52 52">
+        <path d="M26 45V15m0 15L13 19m13 19L9 32m17-2 13-11M26 38l17-6M17 46q9-2 18 0"/>
+        <g fill="currentColor" stroke="none">
+          <path d="M26 16Q17 10 26 1q9 9 0 15M14 21Q4 21 5 10q10 1 9 11m24 0q10 0 9-11-10 1-9 11M11 33Q1 35 1 24q10 0 10 9m30 0q10 2 10-9-10 0-10 9M24 28q-8-2-7-11 8 1 7 11m4 0q8-2 7-11-8 1-7 11"/>
+        </g>
+      </symbol>
+      <symbol id="magnifier" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></symbol>
+      <symbol id="fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/><circle cx="12" cy="12" r="2.6"/></symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+      <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
+    </defs>
+  </svg>
+  <header>
+    <div class="brand">
+      <svg class="logo" aria-hidden="true"><use href="#tree"/></svg>
+      <div><h1>Family Tree</h1><div id="count" aria-live="polite"></div></div>
+    </div>
+    <div class="search">
+      <svg aria-hidden="true"><use href="#magnifier"/></svg>
+      <input id="query" type="search" aria-label="Find a family member" placeholder="Find a family member" autocomplete="off" spellcheck="false">
+      <div id="results" class="surface" hidden></div>
+    </div>
+    <button id="reset" title="Show everyone and fit the tree (0)">
+      <svg aria-hidden="true"><use href="#fit"/></svg>Reset view
+    </button>
+  </header>
+  <main>
+    <div id="stage" tabindex="0" aria-label="Family tree. Drag to move. Use plus and minus to zoom.">
+      <div id="world">
+        <svg id="edges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+        <div id="cards"></div>
+      </div>
+      <div id="empty" hidden>
+        <svg class="logo" aria-hidden="true"><use href="#tree"/></svg>
+        <h2>Your family tree</h2>
+        <p>Add a person in Family Tree and save to see their card here.</p>
+      </div>
+    </div>
+    <div id="filters" class="surface" hidden>
+      <span id="mode"></span><button id="everyone">Show everyone</button>
+    </div>
+    <div class="legend surface">
+      <span><i></i>Parent &amp; child</span>
+      <span><i class="pair"></i>Partners</span>
+      <span><i class="past"></i>Former partners</span>
+    </div>
+    <div class="zoom surface">
+      <button id="out" title="Zoom out (−)" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
+      <button id="scale" title="Actual size">100%</button>
+      <button id="in" title="Zoom in (+)" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
+    </div>
+    <aside id="detail" hidden aria-label="Person details">
+      <button id="dismiss" title="Close details" aria-label="Close details"><svg><use href="#close"/></svg></button>
+      <div id="story"></div>
+    </aside>
+  </main>
+  <dialog id="viewer">
+    <button id="closePhoto" aria-label="Close photograph"><svg><use href="#close"/></svg></button>
+    <img id="enlarged" alt="">
+  </dialog>
+  <script type="application/json" id="family"><!-- FAMILY_DATA --></script>
+  <script>/* TREE_JS */</script>
+</body>
+</html>

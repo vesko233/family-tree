@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "people": {
+    "839a55f537b345748f22649b2a15ba21": {
+      "first_name": "Stefan",
+      "last_name": "Marin",
+      "maiden_name": "",
+      "birth_date": "1921",
+      "death_date": "1998",
+      "birth_place": "Plovdiv",
+      "death_place": "",
+      "biography": "Stefan kept bees in the orchard behind the railway station. Every September he gave a jar of honey to each of his grandchildren.",
+      "notes": "",
+      "profile_photo": null,
+      "photos": []
+    },
+    "7e9971af5427491598e84e2ff2041ace": {
+      "first_name": "Elena",
+      "middle_name": "Vasileva",
+      "last_name": "Marin",
+      "maiden_name": "Dobreva",
+      "birth_date": "1926-05",
+      "death_date": "2014",
+      "birth_place": "Sofia",
+      "death_place": "",
+      "biography": "Elena taught her daughters to bind books by hand. Her recipe books were sewn with blue linen thread.",
+      "notes": "The inside cover reads „За моето семейство“.",
+      "profile_photo": null,
+      "photos": []
+    },
+    "b22001c04c78468ab12620d5ced2555c": {
+      "first_name": "Iris",
+      "last_name": "Petrov",
+      "maiden_name": "Marin",
+      "birth_date": "1949-02-14",
+      "death_date": "",
+      "birth_place": "Sofia",
+      "death_place": "",
+      "biography": "Iris worked in a print shop. On Sundays, she sketched birds in the city gardens.",
+      "notes": "",
+      "profile_photo": null,
+      "photos": []
+    },
+    "6e8341a4406a4c86a78ef6645cad92b3": {
+      "first_name": "Daniel",
+      "last_name": "Petrov",
+      "maiden_name": "",
+      "birth_date": "1947",
+      "death_date": "2021-08",
+      "birth_place": "Varna",
+      "death_place": "",
+      "biography": "",
+      "notes": "",
+      "profile_photo": null,
+      "photos": []
+    },
+    "0b5261679257400fb6bd27398d3b8c40": {
+      "first_name": "Maya",
+      "last_name": "Marin",
+      "maiden_name": "",
+      "birth_date": "1954",
+      "death_date": "",
+      "birth_place": "Sofia",
+      "death_place": "",
+      "biography": "Maya studied botany and began collecting wildflower seeds on her walks in the mountains.",
+      "notes": "",
+      "profile_photo": null,
+      "photos": []
+    },
+    "d91b4ae798184b9997a6db72d0560a48": {
+      "first_name": "Leo",
+      "last_name": "Rossi",
+      "maiden_name": "",
+      "birth_date": "1952",
+      "death_date": "",
+      "birth_place": "Trieste",
+      "death_place": "",
+      "biography": "",
+      "notes": "",
+      "profile_photo": null,
+      "photos": []
+    },
+    "2d8909bfcde942ecbf3534df3728b1d7": {
+      "first_name": "Nina",
+      "last_name": "Petrov",
+      "maiden_name": "",
+      "birth_date": "1974",
+      "death_date": "",
+      "birth_place": "Sofia",
+      "death_place": "",
+      "biography": "",
+      "notes": "",
+      "profile_photo": null,
+      "photos": []
+    },
+    "681cbc92fe4f411d898ead3888f7db01": {
+      "first_name": "Anton",
+      "last_name": "Petrov",
+      "maiden_name": "",
+      "birth_date": "1977-10",
+      "death_date": "",
+      "birth_place": "Plovdiv",
+      "death_place": "",
+      "biography": "",
+      "notes": "",
+      "profile_photo": null,
+      "photos": []
+    },
+    "f82c9c3417434c0db82bec37ff8f3ca7": {
+      "first_name": "Sofia",
+      "last_name": "Rossi",
+      "maiden_name": "",
+      "birth_date": "1982-03-16",
+      "death_date": "",
+      "birth_place": "Trieste",
+      "death_place": "",
+      "biography": "Sofia restores antique furniture and keeps a notebook of the initials she finds carved into the wood.",
+      "notes": "",
+      "profile_photo": null,
+      "photos": []
+    },
+    "fa914fad3462436ebcb05dc52784b613": {
+      "first_name": "Noah",
+      "last_name": "Reyes",
+      "maiden_name": "",
+      "birth_date": "1980",
+      "death_date": "",
+      "birth_place": "Granada",
+      "death_place": "",
+      "biography": "",
+      "notes": "",
+      "profile_photo": null,
+      "photos": []
+    },
+    "22a82da04bd8496f96748c23c2fa39ee": {
+      "first_name": "Lucía",
+      "last_name": "Reyes",
+      "maiden_name": "",
+      "birth_date": "2008",
+      "death_date": "",
+      "birth_place": "Florence",
+      "death_place": "",
+      "biography": "",
+      "notes": "",
+      "profile_photo": null,
+      "photos": []
+    },
+    "0a5e8434b1304e1eb501ffcb093d62de": {
+      "first_name": "Oliver",
+      "last_name": "Reyes",
+      "maiden_name": "",
+      "birth_date": "2012",
+      "death_date": "",
+      "birth_place": "Florence",
+      "death_place": "",
+      "biography": "",
+      "notes": "",
+      "profile_photo": null,
+      "photos": []
+    }
+  },
+  "relationships": [
+    {
+      "kind": "marriage",
+      "from": "839a55f537b345748f22649b2a15ba21",
+      "to": "7e9971af5427491598e84e2ff2041ace",
+      "detail": "current"
+    },
+    {
+      "kind": "parent",
+      "from": "839a55f537b345748f22649b2a15ba21",
+      "to": "b22001c04c78468ab12620d5ced2555c",
+      "detail": "biological"
+    },
+    {
+      "kind": "parent",
+      "from": "7e9971af5427491598e84e2ff2041ace",
+      "to": "b22001c04c78468ab12620d5ced2555c",
+      "detail": "biological"
+    },
+    {
+      "kind": "marriage",
+      "from": "6e8341a4406a4c86a78ef6645cad92b3",
+      "to": "b22001c04c78468ab12620d5ced2555c",
+      "detail": "current"
+    },
+    {
+      "kind": "parent",
+      "from": "839a55f537b345748f22649b2a15ba21",
+      "to": "0b5261679257400fb6bd27398d3b8c40",
+      "detail": "biological"
+    },
+    {
+      "kind": "parent",
+      "from": "7e9971af5427491598e84e2ff2041ace",
+      "to": "0b5261679257400fb6bd27398d3b8c40",
+      "detail": "biological"
+    },
+    {
+      "kind": "marriage",
+      "from": "0b5261679257400fb6bd27398d3b8c40",
+      "to": "d91b4ae798184b9997a6db72d0560a48",
+      "detail": "divorced"
+    },
+    {
+      "kind": "parent",
+      "from": "6e8341a4406a4c86a78ef6645cad92b3",
+      "to": "2d8909bfcde942ecbf3534df3728b1d7",
+      "detail": "biological"
+    },
+    {
+      "kind": "parent",
+      "from": "b22001c04c78468ab12620d5ced2555c",
+      "to": "2d8909bfcde942ecbf3534df3728b1d7",
+      "detail": "biological"
+    },
+    {
+      "kind": "parent",
+      "from": "6e8341a4406a4c86a78ef6645cad92b3",
+      "to": "681cbc92fe4f411d898ead3888f7db01",
+      "detail": "biological"
+    },
+    {
+      "kind": "parent",
+      "from": "b22001c04c78468ab12620d5ced2555c",
+      "to": "681cbc92fe4f411d898ead3888f7db01",
+      "detail": "biological"
+    },
+    {
+      "kind": "parent",
+      "from": "0b5261679257400fb6bd27398d3b8c40",
+      "to": "f82c9c3417434c0db82bec37ff8f3ca7",
+      "detail": "biological"
+    },
+    {
+      "kind": "parent",
+      "from": "d91b4ae798184b9997a6db72d0560a48",
+      "to": "f82c9c3417434c0db82bec37ff8f3ca7",
+      "detail": "biological"
+    },
+    {
+      "kind": "partnership",
+      "from": "f82c9c3417434c0db82bec37ff8f3ca7",
+      "to": "fa914fad3462436ebcb05dc52784b613",
+      "detail": "current"
+    },
+    {
+      "kind": "parent",
+      "from": "f82c9c3417434c0db82bec37ff8f3ca7",
+      "to": "22a82da04bd8496f96748c23c2fa39ee",
+      "detail": "biological"
+    },
+    {
+      "kind": "parent",
+      "from": "fa914fad3462436ebcb05dc52784b613",
+      "to": "22a82da04bd8496f96748c23c2fa39ee",
+      "detail": "biological"
+    },
+    {
+      "kind": "parent",
+      "from": "f82c9c3417434c0db82bec37ff8f3ca7",
+      "to": "0a5e8434b1304e1eb501ffcb093d62de",
+      "detail": "adoptive"
+    },
+    {
+      "kind": "parent",
+      "from": "fa914fad3462436ebcb05dc52784b613",
+      "to": "0a5e8434b1304e1eb501ffcb093d62de",
+      "detail": "adoptive"
+    }
+  ]
+}
