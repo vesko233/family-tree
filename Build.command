@@ -31,8 +31,9 @@ fi
 app="dist/Family Tree.app"
 /usr/bin/codesign --verify --deep --strict "$app"
 /usr/bin/ditto -c -k --norsrc --noextattr --keepParent "$app" "dist/Family Tree.zip"
-print "Ready: $PWD/$app"
-print "ZIP:   $PWD/dist/Family Tree.zip"
+"$python" -I -B install_app.py
+print "Installed: $HOME/Applications/Family Tree.app"
+print "ZIP:       $PWD/dist/Family Tree.zip"
 if [[ -t 1 ]]; then
-  /usr/bin/open -R "$app"
+  /usr/bin/open -R "$HOME/Applications/Family Tree.app"
 fi

@@ -56,8 +56,8 @@ Green lines connect parents and children. Solid brown lines connect current part
 
 ## Backup and recovery
 
-- **Save changes** always writes your latest records and updates the tree. Before the first change to a nonempty family each local calendar day, Family Tree creates one automatic ZIP of the previous saved records and photographs. Reopening the editor and making more routine edits that day use the same recovery point. Starting an empty family skips the empty ZIP.
-- Deleting a saved person or removing the last reference to a photograph always creates a safety ZIP first. A required backup failure stops the save. Existing ZIPs are kept until you remove them. For a checkpoint before substantial edits, choose **Create backup**.
+- **Save changes** writes every edit and updates the tree. Family Tree backs up the previous records and photographs before the first change to an existing family. After that, the first edit at least seven days after the latest automatic ZIP creates the next backup. If you skip a few weeks, one backup is made when you next edit the family.
+- Deleting a saved person or removing the last reference to a photograph always creates a safety ZIP first. This starts a new seven-day interval. Manual backups and copies made before a restore run independently. A required backup failure stops the save. Existing ZIPs are kept until you remove them.
 - Use **Backups → Create backup** to capture your latest saved work. Choose **Show backups in Finder** to see it. The filenames sort by date and time, with a suffix indicating a manual backup, automatic backup or before-restore copy. You can copy a ZIP to a separate local drive for recovery after a disk failure.
 - Use **Backups → Restore backup…** and choose the ZIP. Review the counts and confirm. The editor checks the version, records, links and photographs first, then backs up your current family and restores the entire chosen snapshot. To undo the restore, choose the ZIP ending in _before_restore.zip. To undo a mistaken deletion, choose the automatic ZIP made immediately before it.
 - If the family file or a referenced photo is damaged, startup offers to open a backup. Choose a complete ZIP. The app keeps the old data folder under **backups** with a recovery timestamp before making a repair. Keep that folder if you need help recovering more recent information.
@@ -80,7 +80,7 @@ The application uses Python 3.11+ and its standard library, including Tkinter, t
 - **data/family.json** stores UTF-8 JSON with schema_version 1, a people object keyed by permanent UUIDs and a separate relationships list. The optional middle_name field is omitted on disk when blank. Parents point to children. Couples have one unordered record. A link contains a kind, two endpoint IDs and a detail. New versions must explicitly migrate older formats before accepting them. Unknown versions fail validation.
 - **data/photos/** stores normalized PNG copies. JSON paths are relative to data. **backups/** holds complete ZIP snapshots. Each includes family.json and referenced photos/ entries. **output/family_tree.html** is the regenerated view.
 
-The editor validates a draft and checks the on-disk snapshot under a local lock. It writes the previous snapshot to a ZIP, installs any new immutable photo files and atomically renames a flushed temporary JSON file in the same directory. It only removes retired photos after the commit. The HTML page is a derived copy that can be regenerated independently.
+The editor validates a draft and checks the on-disk snapshot under a local lock. It creates any required backup, installs new immutable photo files and atomically renames a flushed temporary JSON file in the same directory. It only removes retired photos after the commit. The HTML page is a derived copy that can be regenerated independently.
 
 ### Verification
 
@@ -100,9 +100,9 @@ Double-click **Build.command** in Finder, or run this command from the project d
 
 The build script sets up a private **.build-env** on the first run, installs PyInstaller there if needed, builds the windowed app and checks its code signature. Only initial build-tool installation requires internet access. With a local wheel folder, set PIP_NO_INDEX=1 and PIP_FIND_LINKS to its location for offline setup. Run **./Build.command --check** to prepare or verify the tools without building the app.
 
-Finder reveals **dist/Family Tree.app** after a successful build. **dist/Family Tree.zip** is the portable copy. The spec bundles only the three required tree templates and the icon with the program and its runtime. The editable family stays in **~/FamilyTree**. Build with the target Mac architecture. Sharing an app on another Mac may require signing and notarization.
+After a successful build, **install_app.py** copies the app to a temporary folder in **~/Applications** and checks the copy’s signature. If Family Tree is open during an update, save your work, quit the editor and click **Continue**. The installer replaces **~/Applications/Family Tree.app** in one step. If copying, verification or replacement fails, the previous app stays in place. Finder reveals the installed app.
 
-Quit the running editor after saving your work. In Finder, use **Go → Home → Applications** and replace **Family Tree.app** with the new copy from **dist**. The build leaves the installed app in place so you can choose when to switch.
+The build also keeps **dist/Family Tree.app** and the portable **dist/Family Tree.zip**. The editable family stays in **~/FamilyTree**. Build with the target Mac architecture. Sharing an app on another Mac may require signing and notarization.
 
 Build references are [PyInstaller options](https://pyinstaller.org/en/stable/usage.html) and [Python’s Tkinter guide](https://docs.python.org/3/library/tkinter.html).
 

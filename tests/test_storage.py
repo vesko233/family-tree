@@ -67,10 +67,10 @@ class StorageTests(unittest.TestCase):
         self.store.restore(current)
         self.assertEqual(self.store.family, self.fam)
 
-    def test_daily_snapshots_survive_reopening_and_respect_the_calendar(self):
+    def test_automatic_snapshots_wait_seven_days_across_restarts(self):
         from datetime import datetime
-        with patch("data_manager.datetime") as clock:
-            clock.now.return_value = datetime(2026, 8, 24, 10)
+        with patch("data_manager.datetime", wraps=datetime) as clock:
+            clock.now.return_value = datetime(2026, 12, 28, 10)
             self.store.save(self.fam)
             self.store.save(self.fam)
             self.assertEqual(list(self.store.backups.glob("*.zip")), [])
@@ -82,24 +82,30 @@ class StorageTests(unittest.TestCase):
             for value in ("Two", "Three", "Four"):
                 self.fam["people"][self.a]["notes"] = value
                 reopened.save(self.fam)
-            daily = list(self.store.backups.glob("*_automatic.zip"))
-            self.assertEqual(len(daily), 1)
-            self.assertEqual(read_backup(daily[0])[0], start)
+            archives = list(self.store.backups.glob("*_automatic.zip"))
+            self.assertEqual(len(archives), 1)
+            self.assertEqual(read_backup(archives[0])[0], start)
             self.assertEqual(FamilyStore(self.root).load(), self.fam)
             self.assertIn("Four", reopened.output.read_text(encoding="utf-8"))
 
-            clock.now.return_value = datetime(2026, 8, 25, 2)
+            clock.now.return_value = datetime(2027, 1, 4, 9, 59, 59)
+            self.fam["people"][self.a]["notes"] = "Just before seven days"
             reopened.save(self.fam)
             self.assertEqual(len(list(self.store.backups.glob("*.zip"))), 1)
-            self.fam["people"][self.a]["notes"] = "Day two"
-            reopened.save(self.fam)
-            daily = sorted(self.store.backups.glob("*_automatic.zip"))
-            self.assertEqual(len(daily), 2)
-            self.assertEqual(read_backup(daily[-1])[0]["people"][self.a]["notes"], "Four")
 
-    def test_photo_removal_gets_an_extra_snapshot_even_after_a_daily_save(self):
+            clock.now.return_value = datetime(2027, 1, 4, 10)
+            reopened.save(self.fam)
+            self.assertEqual(len(list(self.store.backups.glob("*.zip"))), 1)
+            previous = copy.deepcopy(self.fam)
+            self.fam["people"][self.a]["notes"] = "Seven days later"
+            reopened.save(self.fam)
+            archives = sorted(self.store.backups.glob("*_automatic.zip"))
+            self.assertEqual(len(archives), 2)
+            self.assertEqual(read_backup(archives[-1])[0], previous)
+
+    def test_photo_removal_gets_an_extra_snapshot_even_after_a_recent_save(self):
         self.add_photos()
-        self.fam["people"][self.a]["notes"] = "After the daily snapshot"
+        self.fam["people"][self.a]["notes"] = "After the first snapshot"
         self.store.save(self.fam)
         previous = copy.deepcopy(self.fam)
         self.fam["people"][self.a]["photos"].remove(ALBUM)
@@ -109,7 +115,7 @@ class StorageTests(unittest.TestCase):
         self.assertEqual(read_backup(archives[-1]), (previous, self.images))
         self.assertFalse((self.store.data / ALBUM).exists())
 
-    def test_manual_snapshots_are_independent_of_the_daily_schedule(self):
+    def test_manual_snapshots_are_independent_of_the_seven_day_interval(self):
         self.store.save(self.fam)
         one = self.store.backup()
         self.fam["people"][self.a]["notes"] = "Latest edit"

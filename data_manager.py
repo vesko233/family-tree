@@ -9,7 +9,7 @@ import tempfile
 import zipfile
 import zlib
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -18,10 +18,11 @@ from family import InvalidFamily, empty_family, photo_paths, validate
 
 MAX_IMAGE = 24 * 1024 * 1024
 MAX_JSON = 64 * 1024 * 1024
+TIMESTAMP_FORMAT = "%Y-%m-%d_%H-%M-%S-%f"
 
 
 def timestamp():
-    return datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")
+    return datetime.now().strftime(TIMESTAMP_FORMAT)
 
 
 @contextmanager
@@ -208,6 +209,19 @@ class FamilyStore:
             self._refresh()
         return family
 
+    def _backup_due(self):
+        # Check under the write lock so every editor sees the same recovery points.
+        now = datetime.now()
+        cutoff = now - timedelta(weeks=1)
+        for archive in self.backups.glob("*_automatic.zip"):
+            try:
+                saved = datetime.strptime(archive.name.removesuffix("_automatic.zip"), TIMESTAMP_FORMAT)
+            except ValueError:
+                continue
+            if cutoff < saved <= now and archive.is_file() and not archive.is_symlink():
+                return False
+        return True
+
     def _backup(self, reason):
         original = decode(self._snapshot)
         target = self.backups / f"{timestamp()}_{reason}.zip"
@@ -262,11 +276,8 @@ class FamilyStore:
             if reason != "automatic":
                 self._backup(reason)
             elif original["people"] and original != family:
-                # The folder is shared by all editors. Check it under the write lock
-                # so the daily limit also survives restarts and multiple windows.
                 deleted = original["people"].keys() - family["people"].keys()
-                today = datetime.now().date().isoformat()
-                if deleted or previous - paths or not any(self.backups.glob(f"{today}_*_automatic.zip")):
+                if deleted or previous - paths or self._backup_due():
                     self._backup(reason)
 
         # Immutable photos go first. Both versions have all their files at the
